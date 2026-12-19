@@ -1,4 +1,4 @@
-const CACHE = 'poker-menteur-github-v4';
+const CACHE = 'poker-menteur-github-v5';
 const APP_SHELL = './index.html';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['./', APP_SHELL, './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'])).then(() => self.skipWaiting()));
@@ -9,6 +9,20 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (request.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch (error) {
+        return await cache.match(request) || await cache.match(APP_SHELL) || await cache.match('./') || Response.error();
+      }
+    })());
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
