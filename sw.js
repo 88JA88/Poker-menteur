@@ -1,4 +1,4 @@
-const CACHE = 'poker-menteur-github-v1';
+const CACHE = 'poker-menteur-github-v2';
 const APP_SHELL = './index.html';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['./', APP_SHELL, './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'])).then(() => self.skipWaiting()));
